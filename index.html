@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hệ thống Quản lý Ký túc xá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --ink-soft:#3A4A6B;
+    --paper:#F5F3EE;
+    --panel:#FFFFFF;
+    --accent:#E0793C;
+    --accent-dark:#C25F27;
+    --success:#2F7D5A;
+    --success-bg:#E6F2EC;
+    --warning:#B9860F;
+    --warning-bg:#FBF1DC;
+    --danger:#C1443D;
+    --danger-bg:#FBE9E8;
+    --muted-bg:#ECEAE3;
+    --line:#DED7C7;
+    --muted:#6B7280;
+    --radius:10px;
+    --sidebar-w:250px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk',sans-serif;
+    letter-spacing:-0.01em;
+  }
+  code, .mono, .code-tag{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  #app{min-height:100vh;}
+  button{font-family:inherit; cursor:pointer;}
+  input, select, textarea{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--ink);
+    width:100%;
+    outline:none;
+  }
+  input:focus, select:focus, textarea:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(224,121,60,0.15);
+  }
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+
+  /* ---------- Login ---------- */
+  .login-wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(224,121,60,0.10), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(27,42,74,0.08), transparent 45%),
+      var(--paper);
+    padding:24px;
+  }
+  .login-card{
+    width:100%;
+    max-width:920px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(27,42,74,0.10);
+  }
+  .login-side{
+    background:var(--ink);
+    color:#fff;
+    padding:44px 38px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    position:relative;
+    overflow:hidden;
+  }
+  .login-side::before{
+    content:"";
+    position:absolute;
+    right:-60px; top:-60px;
+    width:220px; height:220px;
+    border-radius:50%;
+    background:rgba(224,121,60,0.25);
+  }
+  .login-side .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:#F0AE7F;
+    border:1px dashed rgba(240,174,127,0.5);
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:20px;
+    width:fit-content;
+  }
+  .login-side h1{
+    font-size:30px;
+    line-height:1.25;
+    margin:18px 0 10px;
+  }
+  .login-side p{
+    color:#C7CEDD;
+    font-size:14px;
+    line-height:1.6;
+    max-width:320px;
+  }
+  .login-side .keyline{
+    font-size:12px;
+    color:#8C9AC0;
+    font-family:'IBM Plex Mono',monospace;
+    border-top:1px solid rgba(255,255,255,0.15);
+    padding-top:14px;
+    margin-top:24px;
+  }
+  .login-form{
+    padding:44px 38px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .login-form h2{margin:0 0 4px; font-size:22px;}
+  .login-form .sub{color:var(--muted); font-size:13.5px; margin-bottom:24px;}
+  .field{margin-bottom:16px;}
+  .role-picker{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .role-opt{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 6px;
+    text-align:center;
+    font-size:12.5px;
+    font-weight:600;
+    background:#fff;
+    color:var(--ink-soft);
+  }
+  .role-opt.active{
+    border-color:var(--accent);
+    background:#FCEFE5;
+    color:var(--accent-dark);
+  }
+  .quick-accounts{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:18px;
+  }
+  .quick-acc-chip{
+    font-size:11.5px;
+    padding:5px 9px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .login-error{
+    background:var(--danger-bg);
+    color:var(--danger);
+    font-size:13px;
+    padding:9px 12px;
+    border-radius:8px;
+    margin-bottom:14px;
+    display:none;
+  }
+  .login-error.show{display:block;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:none;
+    border-radius:8px;
+    padding:9px 16px;
+    font-size:13.5px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:transform .05s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-block{width:100%; justify-content:center;}
+  .btn-ghost{background:transparent; color:var(--ink-soft); border:1px solid var(--line);}
+  .btn-ghost:hover{background:#fff;}
+  .btn-danger{background:var(--danger-bg); color:var(--danger);}
+  .btn-danger:hover{background:#f6d6d4;}
+  .btn-sm{padding:6px 10px; font-size:12.5px; border-radius:6px;}
+  .btn-icon{padding:6px 8px;}
+
+  /* ---------- Shell layout ---------- */
+  .shell{display:flex; min-height:100vh;}
+  .sidebar{
+    width:var(--sidebar-w);
+    background:var(--ink);
+    color:#fff;
+    padding:22px 16px;
+    display:flex;
+    flex-direction:column;
+    flex-shrink:0;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 6px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    margin-bottom:18px;
+  }
+  .brand-mark{
+    width:34px; height:34px;
+    border-radius:8px;
+    background:var(--accent);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:15px;
+  }
+  .brand-text .t1{font-size:14px; font-weight:700; font-family:'Space Grotesk',sans-serif;}
+  .brand-text .t2{font-size:10.5px; color:#9FADC9; letter-spacing:0.05em;}
+  .nav-group-label{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:#7C8BAD;
+    padding:14px 10px 6px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 10px;
+    border-radius:8px;
+    font-size:13.5px;
+    font-weight:500;
+    color:#C7CEDD;
+    margin-bottom:2px;
+    border:none;
+    background:transparent;
+    width:100%;
+    text-align:left;
+  }
+  .nav-item .ic{
+    width:18px; height:18px;
+    flex-shrink:0;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.06); color:#fff;}
+  .nav-item.active{background:var(--accent); color:#fff;}
+  .sidebar-foot{
+    margin-top:auto;
+    border-top:1px solid rgba(255,255,255,0.12);
+    padding-top:14px;
+  }
+  .who{
+    display:flex; align-items:center; gap:10px;
+    padding:8px 10px;
+    border-radius:8px;
+    background:rgba(255,255,255,0.06);
+    margin-bottom:8px;
+  }
+  .who-avatar{
+    width:30px;height:30px;border-radius:50%;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700; font-size:12.5px; flex-shrink:0;
+  }
+  .who-name{font-size:12.5px; font-weight:600; color:#fff;}
+  .who-role{font-size:10.5px; color:#9FADC9;}
+
+  .main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .topbar{
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+    padding:16px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .topbar h1{font-size:19px; margin:0;}
+  .topbar .crumb{font-size:12px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .content{padding:26px 28px; flex:1;}
+
+  /* ---------- Stat cards ---------- */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .stat-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .stat-card .num{font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700;}
+  .stat-card .lbl{font-size:12px; color:var(--muted); margin-top:2px;}
+  .stat-card .tick{
+    position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:var(--accent);
+  }
+  .stat-card.success .tick{background:var(--success);}
+  .stat-card.warning .tick{background:var(--warning);}
+  .stat-card.danger .tick{background:var(--danger);}
+
+  /* ---------- Card / table ---------- */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:20px;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 18px;
+    border-bottom:1px solid var(--line);
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .card-head h3{margin:0; font-size:15.5px;}
+  .card-head .actions{display:flex; gap:8px; align-items:center;}
+  .search-box{position:relative;}
+  .search-box input{width:220px; padding-left:30px;}
+  .search-box .ic{position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; color:var(--muted);}
+  .table-wrap{overflow-x:auto;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--muted);
+    padding:10px 16px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:11px 16px;
+    border-bottom:1px solid #EFEBE1;
+    white-space:nowrap;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FBFAF7;}
+  .row-actions{display:flex; gap:6px;}
+
+  .code-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:12px;
+    font-weight:600;
+    background:var(--muted-bg);
+    color:var(--ink-soft);
+    padding:3px 8px 3px 6px;
+    border-radius:5px;
+    border-left:3px dashed var(--accent);
+  }
+
+  .badge{
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:600;
+    padding:3px 10px;
+    border-radius:20px;
+  }
+  .badge-success{background:var(--success-bg); color:var(--success);}
+  .badge-warning{background:var(--warning-bg); color:var(--warning);}
+  .badge-danger{background:var(--danger-bg); color:var(--danger);}
+  .badge-muted{background:var(--muted-bg); color:var(--muted);}
+
+  .empty-state{
+    text-align:center;
+    padding:44px 20px;
+    color:var(--muted);
+  }
+  .empty-state .ic{font-size:28px; margin-bottom:8px;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(27,42,74,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:#fff;
+    border-radius:14px;
+    width:100%;
+    max-width:560px;
+    max-height:90vh;
+    overflow-y:auto;
+    box-shadow:0 30px 70px rgba(0,0,0,0.25);
+  }
+  .modal-head{
+    padding:18px 22px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-head h3{margin:0; font-size:16.5px;}
+  .modal-close{
+    background:transparent; border:none; font-size:18px; color:var(--muted); line-height:1;
+  }
+  .modal-body{padding:20px 22px;}
+  .modal-foot{
+    padding:16px 22px;
+    border-top:1px solid var(--line);
+    display:flex; justify-content:flex-end; gap:10px;
+  }
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .form-grid .full{grid-column:1/-1;}
+
+  /* ---------- Toast ---------- */
+  .toast-container{
+    position:fixed; top:18px; right:18px;
+    display:flex; flex-direction:column; gap:8px;
+    z-index:200;
+  }
+  .toast{
+    background:var(--ink);
+    color:#fff;
+    padding:11px 16px;
+    border-radius:8px;
+    font-size:13px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    border-left:4px solid var(--accent);
+    animation:slidein .18s ease;
+    max-width:280px;
+  }
+  .toast.success{border-left-color:var(--success);}
+  .toast.danger{border-left-color:var(--danger);}
+  @keyframes slidein{from{opacity:0; transform:translateX(16px);} to{opacity:1; transform:translateX(0);}}
+
+  /* ---------- Misc ---------- */
+  .grid-2{display:grid; grid-template-columns:1.3fr 1fr; gap:16px;}
+  .subcard{border:1px solid var(--line); border-radius:10px; padding:16px;}
+  .subcard h4{margin:0 0 10px; font-size:13.5px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-soft);}
+  .kv{display:flex; justify-content:space-between; font-size:13.5px; padding:6px 0; border-bottom:1px dashed var(--line);}
+  .kv:last-child{border-bottom:none;}
+  .kv .k{color:var(--muted);}
+  .kv .v{font-weight:600;}
+  .hint{font-size:12px; color:var(--muted); margin-top:6px;}
+
+  /* ---------- Mobile: hamburger + drawer sidebar ---------- */
+  .hamburger{
+    display:none;
+    width:38px; height:38px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-size:16px;
+    color:var(--ink);
+  }
+  .sidebar-backdrop{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(15,20,35,0.5);
+    z-index:140;
+  }
+  .sidebar-backdrop.show{display:block;}
+  .topbar-left{display:flex; align-items:center; gap:12px;}
+
+  @media (max-width:880px){
+    .hamburger{display:inline-flex;}
+    .sidebar{
+      position:fixed;
+      top:0; left:0; bottom:0;
+      z-index:150;
+      width:82%;
+      max-width:290px;
+      transform:translateX(-105%);
+      transition:transform .25s ease;
+      box-shadow:24px 0 48px rgba(0,0,0,0.25);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .content{padding:16px;}
+    .topbar{padding:12px 16px;}
+    .topbar h1{font-size:16.5px;}
+    .topbar .crumb{display:none;}
+    .form-grid{grid-template-columns:1fr;}
+    .grid-2{grid-template-columns:1fr;}
+    .login-card{grid-template-columns:1fr;}
+    .login-side{display:none;}
+    .stat-grid{grid-template-columns:repeat(2,1fr); gap:10px;}
+    .stat-card{padding:12px 14px;}
+    .stat-card .num{font-size:20px;}
+    .card-head{padding:14px;}
+    .card-head .actions{width:100%; flex-wrap:wrap;}
+    .search-box{flex:1; min-width:0;}
+    .search-box input{width:100%;}
+    .role-picker{grid-template-columns:1fr 1fr 1fr; gap:6px;}
+    .role-opt{font-size:11px; padding:9px 4px;}
+    .modal{max-width:96vw; max-height:94vh;}
+    .modal-body{padding:16px;}
+    .modal-head{padding:14px 16px;}
+    .modal-foot{padding:12px 16px; flex-wrap:wrap;}
+    .modal-foot .btn{flex:1; justify-content:center;}
+    .toast-container{left:12px; right:12px; top:12px; align-items:stretch;}
+    .toast{max-width:none;}
+
+    /* Turn dense tables into stacked cards on small screens */
+    .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td{display:block; width:100%;}
+    .table-wrap thead{display:none;}
+    .table-wrap tbody tr{
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:10px 12px;
+      margin:10px;
+      background:#fff;
+    }
+    .table-wrap tbody tr:hover{background:#fff;}
+    .table-wrap td{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      padding:7px 2px;
+      border-bottom:1px dashed #EFEBE1;
+      white-space:normal;
+      text-align:right;
+    }
+    .table-wrap td:last-child{border-bottom:none;}
+    .table-wrap td::before{
+      content:attr(data-label);
+      font-size:10.5px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.04em;
+      color:var(--muted);
+      text-align:left;
+      flex-shrink:0;
+    }
+    .table-wrap td.row-actions{justify-content:flex-end; padding-top:10px;}
+    .table-wrap td.row-actions::before{content:none;}
+    .row-actions{flex-wrap:wrap; width:100%;}
+    .row-actions .btn{flex:1; justify-content:center;}
+  }
+  @media (max-width:420px){
+    .stat-grid{grid-template-columns:1fr 1fr;}
+    .role-picker{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* =========================================================================
+   HỆ THỐNG QUẢN LÝ KÝ TÚC XÁ
+   Dữ liệu được lưu trong bộ nhớ (in-memory) theo đúng các thực thể trong ERD:
+   TaiKhoan, SinhVien, Phong, HopDong, ChiSoDienNuoc, HoaDon, BaoCao
+   Vai trò theo DFD: QuanTriVien, BanQuanLy, SinhVien
+   ========================================================================= */
+
+/* ---------------------------- SEED DATA -------------------------------- */
+const DB = {
+  taiKhoan: [
+    {MaTK:'TK001', TenDangNhap:'admin', MatKhau:'admin123', VaiTro:'QuanTriVien', TrangThai:'Hoạt động', NgayTao:'2024-08-01'},
+    {MaTK:'TK002', TenDangNhap:'quanlyktx', MatKhau:'quanly123', VaiTro:'BanQuanLy', TrangThai:'Hoạt động', NgayTao:'2024-08-01'},
+    {MaTK:'TK003', TenDangNhap:'sv001', MatKhau:'123456', VaiTro:'SinhVien', TrangThai:'Hoạt động', NgayTao:'2024-09-01'},
+    {MaTK:'TK004', TenDangNhap:'sv002', MatKhau:'123456', VaiTro:'SinhVien', TrangThai:'Hoạt động', NgayTao:'2024-09-01'},
+    {MaTK:'TK005', TenDangNhap:'sv003', MatKhau:'123456', VaiTro:'SinhVien', TrangThai:'Khóa', NgayTao:'2024-09-05'},
+  ],
+  sinhVien: [
+    {MaSV:'SV001', MaTK:'TK003', HoTen:'Nguyễn Văn An', NgaySinh:'2004-03-12', GioiTinh:'Nam', CCCD:'038204001234', SDT:'0912345678', QueQuan:'Nam Định', Lop:'D21CQCN01', Khoa:'Công nghệ thông tin', TrangThaiLuuTru:'Đang ở'},
+    {MaSV:'SV002', MaTK:'TK004', HoTen:'Trần Thị Bình', NgaySinh:'2004-07-22', GioiTinh:'Nữ', CCCD:'038204005678', SDT:'0987654321', QueQuan:'Thái Bình', Lop:'D21CQKT02', Khoa:'Kế toán', TrangThaiLuuTru:'Đang ở'},
+    {MaSV:'SV003', MaTK:'TK005', HoTen:'Lê Hoàng Cường', NgaySinh:'2003-11-02', GioiTinh:'Nam', CCCD:'038203009876', SDT:'0909090909', QueQuan:'Hà Nam', Lop:'D20CQDT03', Khoa:'Điện tử viễn thông', TrangThaiLuuTru:'Đã rời KTX'},
+  ],
+  phong: [
+    {MaPhong:'P101', TenPhong:'Phòng 101 - Nhà A', SucChua:4, SoLuongHienTai:2, Gia:550000, TrangThai:'Còn chỗ'},
+    {MaPhong:'P102', TenPhong:'Phòng 102 - Nhà A', SucChua:4, SoLuongHienTai:4, Gia:550000, TrangThai:'Đầy'},
+    {MaPhong:'P201', TenPhong:'Phòng 201 - Nhà B', SucChua:6, SoLuongHienTai:0, Gia:450000, TrangThai:'Trống'},
+    {MaPhong:'P202', TenPhong:'Phòng 202 - Nhà B', SucChua:6, SoLuongHienTai:5, Gia:450000, TrangThai:'Còn chỗ'},
+  ],
+  hopDong: [
+    {MaHD:'HD001', MaSV:'SV001', MaPhong:'P101', NgayBatDau:'2024-09-01', NgayKetThuc:'2025-08-31', TrangThai:'Hiệu lực', NgayDuyet:'2024-08-28'},
+    {MaHD:'HD002', MaSV:'SV002', MaPhong:'P102', NgayBatDau:'2024-09-01', NgayKetThuc:'2025-08-31', TrangThai:'Hiệu lực', NgayDuyet:'2024-08-29'},
+    {MaHD:'HD003', MaSV:'SV003', MaPhong:'P202', NgayBatDau:'2023-09-01', NgayKetThuc:'2024-08-31', TrangThai:'Đã kết thúc', NgayDuyet:'2023-08-25'},
+  ],
+  chiSoDienNuoc: [
+    {MaChiSo:'CS001', MaPhong:'P101', Ky:'2026-06', ChiSoDienCu:1200, ChiSoDienMoi:1285, TongSoDien:85, ChiSoNuocCu:340, ChiSoNuocMoi:352, NgayGhi:'2026-06-30'},
+    {MaChiSo:'CS002', MaPhong:'P102', Ky:'2026-06', ChiSoDienCu:980, ChiSoDienMoi:1050, TongSoDien:70, ChiSoNuocCu:298, ChiSoNuocMoi:311, NgayGhi:'2026-06-30'},
+  ],
+  hoaDon: [
+    {MaHoaDon:'HD0001', MaHD:'HD001', LoaiHD:'Hàng tháng', MaChiSo:'CS001', TienPhong:550000, TienDien:212500, TienNuoc:60000, TienWifi:50000, TongTien:872500, TrangThaiThanhToan:'Chưa thanh toán', NgayLap:'2026-07-01'},
+    {MaHoaDon:'HD0002', MaHD:'HD002', LoaiHD:'Hàng tháng', MaChiSo:'CS002', TienPhong:550000, TienDien:175000, TienNuoc:65000, TienWifi:50000, TongTien:840000, TrangThaiThanhToan:'Đã thanh toán', NgayLap:'2026-07-01'},
+  ],
+  baoCao: [
+    {MaBaoCao:'BC001', LoaiBaoCao:'Doanh thu tháng', KyBaoCao:'2026-06', MaHoaDon:'HD0001', NgayTao:'2026-07-02'},
+    {MaBaoCao:'BC002', LoaiBaoCao:'Công nợ', KyBaoCao:'2026-06', MaHoaDon:'HD0002', NgayTao:'2026-07-02'},
+  ],
+};
+
+/* ---------------------------- APP STATE --------------------------------- */
+const state = {
+  session:null,          // { MaTK, TenDangNhap, VaiTro, ... }
+  currentPage:'dashboard',
+  loginRole:'BanQuanLy',
+  loginError:'',
+  search:{},              // per-table search text
+  sidebarOpen:false,       // mobile drawer state
+};
+
+const ROLE_LABEL = {
+  QuanTriVien:'Quản trị viên',
+  BanQuanLy:'Ban quản lý KTX',
+  SinhVien:'Sinh viên',
+};
+
+/* Nav menus per role: [key, label, icon] */
+const NAV = {
+  QuanTriVien:[
+    ['dashboard','Tổng quan','◆'],
+    ['taikhoan','Tài khoản người dùng','⌘'],
+    ['nhatky','Nhật ký hoạt động','≣'],
+  ],
+  BanQuanLy:[
+    ['dashboard','Tổng quan','◆'],
+    ['sinhvien','Sinh viên','☺'],
+    ['phong','Phòng ở','▦'],
+    ['hopdong','Hợp đồng','▤'],
+    ['chiso','Chỉ số điện nước','⌁'],
+    ['hoadon','Hóa đơn','▧'],
+    ['baocao','Báo cáo & thống kê','▥'],
+  ],
+  SinhVien:[
+    ['svdashboard','Phòng của tôi','◆'],
+    ['svhopdong','Hợp đồng của tôi','▤'],
+    ['svhoadon','Hóa đơn của tôi','▧'],
+    ['svhoso','Hồ sơ cá nhân','☺'],
+  ],
+};
+
+/* ---------------------------- HELPERS ------------------------------------ */
+function fmtMoney(n){
+  return (Number(n)||0).toLocaleString('vi-VN') + ' đ';
+}
+function genId(prefix, arr, field, pad){
+  pad = pad || 3;
+  let max = 0;
+  arr.forEach(function(r){
+    const raw = String(r[field]||'').replace(prefix,'');
+    const n = parseInt(raw,10);
+    if(!isNaN(n) && n>max) max = n;
+  });
+  const next = String(max+1).padStart(pad,'0');
+  return prefix+next;
+}
+function findBy(arr, field, val){
+  return arr.find(function(r){ return r[field]===val; });
+}
+function toast(msg, type){
+  const c = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast'+(type?(' '+type):'');
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3200);
+}
+function esc(s){
+  if(s===undefined || s===null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function badgeFor(status){
+  const map = {
+    'Hoạt động':'success','Đã thanh toán':'success','Hiệu lực':'success','Đang ở':'success','Còn chỗ':'success','Trống':'success',
+    'Chưa thanh toán':'warning','Chờ duyệt':'warning',
+    'Khóa':'danger','Đã kết thúc':'danger','Đã rời KTX':'danger','Đầy':'danger','Quá hạn':'danger',
+  };
+  return map[status] || 'muted';
+}
+function badge(status){
+  return '<span class="badge badge-'+badgeFor(status)+'">'+esc(status)+'</span>';
+}
+function codeTag(v){
+  return '<span class="code-tag">'+esc(v)+'</span>';
+}
+
+/* ---------------------------- MODAL --------------------------------------- */
+let modalSubmitHandler = null;
+function openModal(title, bodyHtml, onSubmit){
+  document.getElementById('modalTitle').innerHTML = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalOverlay').classList.add('show');
+  modalSubmitHandler = onSubmit;
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  modalSubmitHandler = null;
+}
+function submitModal(){
+  if(modalSubmitHandler){
+    const ok = modalSubmitHandler();
+    if(ok !== false) closeModal();
+  }
+}
+function confirmDelete(msg, cb){
+  openModal(
+    'Xác nhận xoá',
+    '<p style="font-size:14px;color:var(--ink-soft);line-height:1.6;">'+esc(msg)+'</p>',
+    function(){ cb(); toast('Đã xoá thành công','success'); return true; }
+  );
+  document.getElementById('modalFootBtn').textContent = 'Xác nhận xoá';
+  document.getElementById('modalFootBtn').className = 'btn btn-danger';
+}
+function resetModalFootBtn(){
+  document.getElementById('modalFootBtn').textContent = 'Lưu lại';
+  document.getElementById('modalFootBtn').className = 'btn btn-primary';
+}
+
+/* ---------------------------- LOGIN --------------------------------------- */
+function renderLogin(){
+  const roles = ['QuanTriVien','BanQuanLy','SinhVien'];
+  const quick = DB.taiKhoan.filter(function(t){ return t.VaiTro===state.loginRole; });
+
+  document.getElementById('app').innerHTML = `
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-side">
+        <div>
+          <span class="tag">Quản lý ký túc xá</span>
+          <h1>Hệ thống<br>Quản lý KTX</h1>
+          <p>Quản lý sinh viên, phòng ở, hợp đồng, chỉ số điện nước, hoá đơn và báo cáo — tất cả trong một nơi.</p>
+        </div>
+        <div class="keyline">SINHVIEN · BANQUANLY · QUANTRIVIEN</div>
+      </div>
+      <div class="login-form">
+        <h2>Đăng nhập</h2>
+        <div class="sub">Chọn vai trò và đăng nhập để tiếp tục</div>
+
+        <div class="login-error ${state.loginError?'show':''}" id="loginErrorBox">${esc(state.loginError)}</div>
+
+        <label>Vai trò</label>
+        <div class="role-picker">
+          ${roles.map(function(r){
+            return '<div class="role-opt '+(state.loginRole===r?'active':'')+'" onclick="selectRole(\''+r+'\')">'+ROLE_LABEL[r]+'</div>';
+          }).join('')}
+        </div>
+
+        <div class="field">
+          <label>Tên đăng nhập</label>
+          <input id="loginUser" type="text" placeholder="vd: admin, quanlyktx, sv001" value="${quick[0] ? quick[0].TenDangNhap : ''}"/>
+        </div>
+        <div class="field">
+          <label>Mật khẩu</label>
+          <input id="loginPass" type="password" placeholder="Nhập mật khẩu" value="${quick[0] ? quick[0].MatKhau : ''}"/>
+        </div>
+
+        <div class="quick-accounts">
+          ${quick.map(function(q){
+            return '<span class="quick-acc-chip" style="cursor:pointer" onclick="fillAccount(\''+q.TenDangNhap+'\',\''+q.MatKhau+'\')">'+q.TenDangNhap+'</span>';
+          }).join('')}
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="doLogin()">Đăng nhập</button>
+        <div class="hint">Dữ liệu mẫu — chọn một tài khoản gợi ý ở trên hoặc dùng thông tin đã điền sẵn.</div>
+      </div>
+    </div>
+  </div>`;
+}
+function selectRole(r){
+  state.loginRole = r;
+  state.loginError = '';
+  renderLogin();
+}
+function fillAccount(u,p){
+  document.getElementById('loginUser').value = u;
+  document.getElementById('loginPass').value = p;
+}
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const acc = DB.taiKhoan.find(function(t){ return t.TenDangNhap===u && t.MatKhau===p; });
+  if(!acc){
+    state.loginError = 'Sai tên đăng nhập hoặc mật khẩu.';
+    renderLogin();
+    return;
+  }
+  if(acc.TrangThai === 'Khóa'){
+    state.loginError = 'Tài khoản này đã bị khoá. Vui lòng liên hệ quản trị viên.';
+    renderLogin();
+    return;
+  }
+  state.session = acc;
+  state.currentPage = acc.VaiTro==='SinhVien' ? 'svdashboard' : 'dashboard';
+  render();
+}
+function doLogout(){
+  state.session = null;
+  state.loginError = '';
+  render();
+}
+
+/* ---------------------------- SHELL ---------------------------------------- */
+function currentStudent(){
+  if(!state.session || state.session.VaiTro!=='SinhVien') return null;
+  return findBy(DB.sinhVien, 'MaTK', state.session.MaTK);
+}
+function pageTitle(){
+  const titles = {
+    dashboard:'Tổng quan hệ thống', taikhoan:'Tài khoản người dùng', nhatky:'Nhật ký hoạt động',
+    sinhvien:'Danh sách sinh viên', phong:'Quản lý phòng ở', hopdong:'Quản lý hợp đồng',
+    chiso:'Chỉ số điện nước', hoadon:'Quản lý hoá đơn', baocao:'Báo cáo & thống kê',
+    svdashboard:'Phòng của tôi', svhopdong:'Hợp đồng của tôi', svhoadon:'Hoá đơn của tôi', svhoso:'Hồ sơ cá nhân',
+  };
+  return titles[state.currentPage] || 'Hệ thống';
+}
+function renderShell(){
+  const role = state.session.VaiTro;
+  const nav = NAV[role];
+  const initials = state.session.TenDangNhap.slice(0,2).toUpperCase();
+
+  const navHtml = nav.map(function(item){
+    const active = state.currentPage===item[0] ? 'active' : '';
+    return '<button class="nav-item '+active+'" onclick="goTo(\''+item[0]+'\')"><span class="ic">'+item[2]+'</span>'+item[1]+'</button>';
+  }).join('');
+
+  document.getElementById('app').innerHTML = `
+  <div class="shell">
+    <div class="sidebar-backdrop ${state.sidebarOpen?'show':''}" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+    <div class="sidebar ${state.sidebarOpen?'open':''}" id="sidebarEl">
+      <div class="brand">
+        <div class="brand-mark">KTX</div>
+        <div class="brand-text">
+          <div class="t1">Quản lý KTX</div>
+          <div class="t2">Dormitory System</div>
+        </div>
+      </div>
+      <div class="nav-group-label">Điều hướng</div>
+      ${navHtml}
+      <div class="sidebar-foot">
+        <div class="who">
+          <div class="who-avatar">${initials}</div>
+          <div>
+            <div class="who-name">${esc(state.session.TenDangNhap)}</div>
+            <div class="who-role">${ROLE_LABEL[role]}</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block btn-sm" onclick="doLogout()" style="color:#fff;border-color:rgba(255,255,255,0.25);">Đăng xuất</button>
+      </div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger" onclick="toggleSidebar()" aria-label="Mở menu">☰</button>
+          <div>
+            <h1>${pageTitle()}</h1>
+            <div class="crumb">KTX / ${ROLE_LABEL[role]} / ${state.currentPage}</div>
+          </div>
+        </div>
+      </div>
+      <div class="content" id="pageContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Tiêu đề</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal()">Huỷ</button>
+        <button class="btn btn-primary" id="modalFootBtn" onclick="submitModal()">Lưu lại</button>
+      </div>
+    </div>
+  </div>`;
+
+  resetModalFootBtn();
+  renderPage();
+}
+function goTo(page){
+  state.currentPage = page;
+  state.sidebarOpen = false;
+  render();
+}
+function toggleSidebar(){
+  state.sidebarOpen = !state.sidebarOpen;
+  const el = document.getElementById('sidebarEl');
+  const bd = document.getElementById('sidebarBackdrop');
+  if(el && bd){
+    el.classList.toggle('open', state.sidebarOpen);
+    bd.classList.toggle('show', state.sidebarOpen);
+  }
+}
+function closeSidebar(){
+  state.sidebarOpen = false;
+  const el = document.getElementById('sidebarEl');
+  const bd = document.getElementById('sidebarBackdrop');
+  if(el && bd){
+    el.classList.remove('open');
+    bd.classList.remove('show');
+  }
+}
+
+/* ---------------------------- ROUTER --------------------------------------- */
+function render(){
+  if(!state.session){
+    renderLogin();
+  } else {
+    renderShell();
+  }
+}
+function renderPage(){
+  const map = {
+    dashboard:renderDashboardAdmin, taikhoan:renderTaiKhoan, nhatky:renderNhatKy,
+    sinhvien:renderSinhVien, phong:renderPhong, hopdong:renderHopDong,
+    chiso:renderChiSo, hoadon:renderHoaDon, baocao:renderBaoCao,
+    svdashboard:renderSVDashboard, svhopdong:renderSVHopDong, svhoadon:renderSVHoaDon, svhoso:renderSVHoSo,
+  };
+  const fn = map[state.currentPage] || renderDashboardAdmin;
+  fn();
+  applyResponsiveLabels();
+}
+/* Reads each table's header text and stamps matching data-label attributes
+   onto its body cells, so the mobile view (max-width:880px) can show
+   "Label: value" stacked cards instead of a horizontally-scrolling table. */
+function applyResponsiveLabels(){
+  document.querySelectorAll('#pageContent table').forEach(function(table){
+    const headers = Array.from(table.querySelectorAll('thead th')).map(function(th){
+      return th.textContent.trim();
+    });
+    table.querySelectorAll('tbody tr').forEach(function(tr){
+      Array.from(tr.children).forEach(function(td, i){
+        if(headers[i]) td.setAttribute('data-label', headers[i]);
+      });
+    });
+  });
+}
+
+/* ============================================================
+   DASHBOARD (Quản trị viên / Ban quản lý)
+   ============================================================ */
+function renderDashboardAdmin(){
+  const totalSV = DB.sinhVien.length;
+  const activeSV = DB.sinhVien.filter(function(s){return s.TrangThaiLuuTru==='Đang ở';}).length;
+  const roomsFree = DB.phong.filter(function(p){return p.TrangThai==='Trống' || p.TrangThai==='Còn chỗ';}).length;
+  const contractsActive = DB.hopDong.filter(function(h){return h.TrangThai==='Hiệu lực';}).length;
+  const unpaid = DB.hoaDon.filter(function(h){return h.TrangThaiThanhToan==='Chưa thanh toán';}).length;
+  const revenue = DB.hoaDon.filter(function(h){return h.TrangThaiThanhToan==='Đã thanh toán';})
+    .reduce(function(s,h){return s+Number(h.TongTien);},0);
+
+  document.getElementById('pageContent').innerHTML = `
+  <div class="stat-grid">
+    <div class="stat-card"><div class="tick"></div><div class="num">${totalSV}</div><div class="lbl">Tổng số sinh viên</div></div>
+    <div class="stat-card success"><div class="tick"></div><div class="num">${activeSV}</div><div class="lbl">Sinh viên đang ở</div></div>
+    <div class="stat-card"><div class="tick"></div><div class="num">${roomsFree}</div><div class="lbl">Phòng còn chỗ / trống</div></div>
+    <div class="stat-card success"><div class="tick"></div><div class="num">${contractsActive}</div><div class="lbl">Hợp đồng hiệu lực</div></div>
+    <div class="stat-card warning"><div class="tick"></div><div class="num">${unpaid}</div><div class="lbl">Hoá đơn chưa thanh toán</div></div>
+    <div class="stat-card"><div class="tick"></div><div class="num" style="font-size:19px;">${fmtMoney(revenue)}</div><div class="lbl">Doanh thu đã thu</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>Hợp đồng gần đây</h3></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã HĐ</th><th>Sinh viên</th><th>Phòng</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            ${DB.hopDong.slice(-5).reverse().map(function(h){
+              const sv = findBy(DB.sinhVien,'MaSV',h.MaSV);
+              return '<tr><td>'+codeTag(h.MaHD)+'</td><td>'+esc(sv?sv.HoTen:h.MaSV)+'</td><td>'+esc(h.MaPhong)+'</td><td>'+badge(h.TrangThai)+'</td></tr>';
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Hoá đơn cần thu</h3></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã HĐ</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            ${DB.hoaDon.filter(function(h){return h.TrangThaiThanhToan==='Chưa thanh toán';}).map(function(h){
+              return '<tr><td>'+codeTag(h.MaHoaDon)+'</td><td>'+fmtMoney(h.TongTien)+'</td><td>'+badge(h.TrangThaiThanhToan)+'</td></tr>';
+            }).join('') || '<tr><td colspan="3" style="color:var(--muted)">Không có hoá đơn tồn đọng</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   MODULE: TÀI KHOẢN (Quản trị viên)
+   ============================================================ */
+function renderTaiKhoan(){
+  const q = (state.search.taikhoan||'').toLowerCase();
+  const rows = DB.taiKhoan.filter(function(r){
+    return !q || r.TenDangNhap.toLowerCase().includes(q) || r.VaiTro.toLowerCase().includes(q);
+  });
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head">
+      <h3>Danh sách tài khoản (${rows.length})</h3>
+      <div class="actions">
+        <div class="search-box"><span class="ic">⌕</span><input placeholder="Tìm theo tên đăng nhập, vai trò" value="${esc(state.search.taikhoan||'')}" oninput="onSearch('taikhoan', this.value)"/></div>
+        <button class="btn btn-primary btn-sm" onclick="formTaiKhoan()">+ Thêm tài khoản</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã TK</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          return '<tr><td>'+codeTag(r.MaTK)+'</td><td>'+esc(r.TenDangNhap)+'</td><td>'+esc(ROLE_LABEL[r.VaiTro]||r.VaiTro)+'</td><td>'+badge(r.TrangThai)+'</td><td>'+esc(r.NgayTao)+'</td>'+
+          '<td class="row-actions"><button class="btn btn-ghost btn-sm" onclick="formTaiKhoan(\''+r.MaTK+'\')">Sửa</button>'+
+          '<button class="btn btn-danger btn-sm" onclick="deleteTaiKhoan(\''+r.MaTK+'\')">Xoá</button></td></tr>';
+        }).join('') || emptyRow(6)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function onSearch(key, val){
+  state.search[key] = val;
+  renderPage();
+}
+function emptyRow(colspan){
+  return '<tr><td colspan="'+colspan+'"><div class="empty-state"><div class="ic">∅</div>Không có dữ liệu phù hợp</div></td></tr>';
+}
+function formTaiKhoan(id){
+  const editing = !!id;
+  const rec = editing ? findBy(DB.taiKhoan,'MaTK',id) : {};
+  const body = `
+    <div class="form-grid">
+      <div class="field full"><label>Tên đăng nhập</label><input id="f_ten" value="${esc(rec.TenDangNhap||'')}"/></div>
+      <div class="field"><label>Mật khẩu</label><input id="f_pass" type="text" value="${esc(rec.MatKhau||'')}"/></div>
+      <div class="field"><label>Vai trò</label>
+        <select id="f_role">
+          <option value="QuanTriVien" ${rec.VaiTro==='QuanTriVien'?'selected':''}>Quản trị viên</option>
+          <option value="BanQuanLy" ${rec.VaiTro==='BanQuanLy'?'selected':''}>Ban quản lý KTX</option>
+          <option value="SinhVien" ${rec.VaiTro==='SinhVien'?'selected':''}>Sinh viên</option>
+        </select>
+      </div>
+      <div class="field"><label>Trạng thái</label>
+        <select id="f_status">
+          <option ${rec.TrangThai==='Hoạt động'?'selected':''}>Hoạt động</option>
+          <option ${rec.TrangThai==='Khóa'?'selected':''}>Khóa</option>
+        </select>
+      </div>
+      <div class="field"><label>Ngày tạo</label><input id="f_date" type="date" value="${esc(rec.NgayTao||new Date().toISOString().slice(0,10))}"/></div>
+    </div>`;
+  openModal(editing?'Sửa tài khoản '+id:'Thêm tài khoản mới', body, function(){
+    const ten = document.getElementById('f_ten').value.trim();
+    if(!ten){ toast('Vui lòng nhập tên đăng nhập','danger'); return false; }
+    const data = {
+      TenDangNhap:ten,
+      MatKhau:document.getElementById('f_pass').value,
+      VaiTro:document.getElementById('f_role').value,
+      TrangThai:document.getElementById('f_status').value,
+      NgayTao:document.getElementById('f_date').value,
+    };
+    if(editing){
+      Object.assign(rec,data);
+      toast('Đã cập nhật tài khoản','success');
+    } else {
+      data.MaTK = genId('TK', DB.taiKhoan, 'MaTK');
+      DB.taiKhoan.push(data);
+      toast('Đã thêm tài khoản mới','success');
+    }
+    renderPage();
+  });
+}
+function deleteTaiKhoan(id){
+  confirmDelete('Bạn có chắc muốn xoá tài khoản '+id+' không?', function(){
+    DB.taiKhoan = DB.taiKhoan.filter(function(r){return r.MaTK!==id;});
+    renderPage();
+  });
+}
+
+function renderNhatKy(){
+  const log = [
+    {t:'2026-07-07 09:14', a:esc(state.session.TenDangNhap), act:'Đăng nhập vào hệ thống'},
+    {t:'2026-07-06 17:02', a:'quanlyktx', act:'Lập hoá đơn tháng 06/2026 cho phòng P101'},
+    {t:'2026-07-06 16:40', a:'quanlyktx', act:'Ghi chỉ số điện nước phòng P102'},
+    {t:'2026-07-05 10:21', a:'sv002', act:'Thanh toán hoá đơn HD0002'},
+    {t:'2026-07-01 08:55', a:'admin', act:'Tạo tài khoản mới cho sinh viên sv003'},
+  ];
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head"><h3>Nhật ký hoạt động gần đây</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hoạt động</th></tr></thead>
+        <tbody>
+          ${log.map(function(l){return '<tr><td class="mono" style="color:var(--muted)">'+l.t+'</td><td>'+l.a+'</td><td>'+esc(l.act)+'</td></tr>';}).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   MODULE: SINH VIÊN (Ban quản lý)
+   ============================================================ */
+function renderSinhVien(){
+  const q = (state.search.sinhvien||'').toLowerCase();
+  const rows = DB.sinhVien.filter(function(r){
+    return !q || r.HoTen.toLowerCase().includes(q) || r.MaSV.toLowerCase().includes(q) || r.Lop.toLowerCase().includes(q);
+  });
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head">
+      <h3>Danh sách sinh viên (${rows.length})</h3>
+      <div class="actions">
+        <div class="search-box"><span class="ic">⌕</span><input placeholder="Tìm theo tên, mã SV, lớp" value="${esc(state.search.sinhvien||'')}" oninput="onSearch('sinhvien', this.value)"/></div>
+        <button class="btn btn-primary btn-sm" onclick="formSinhVien()">+ Thêm sinh viên</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Khoa</th><th>SĐT</th><th>Trạng thái lưu trú</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          return '<tr><td>'+codeTag(r.MaSV)+'</td><td>'+esc(r.HoTen)+'</td><td>'+esc(r.Lop)+'</td><td>'+esc(r.Khoa)+'</td><td>'+esc(r.SDT)+'</td><td>'+badge(r.TrangThaiLuuTru)+'</td>'+
+          '<td class="row-actions"><button class="btn btn-ghost btn-sm" onclick="formSinhVien(\''+r.MaSV+'\')">Sửa</button>'+
+          '<button class="btn btn-danger btn-sm" onclick="deleteSinhVien(\''+r.MaSV+'\')">Xoá</button></td></tr>';
+        }).join('') || emptyRow(7)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function formSinhVien(id){
+  const editing = !!id;
+  const rec = editing ? findBy(DB.sinhVien,'MaSV',id) : {};
+  const tkOptions = DB.taiKhoan.filter(function(t){return t.VaiTro==='SinhVien';});
+  const body = `
+    <div class="form-grid">
+      <div class="field full"><label>Họ tên</label><input id="f_hoten" value="${esc(rec.HoTen||'')}"/></div>
+      <div class="field"><label>Ngày sinh</label><input id="f_ngaysinh" type="date" value="${esc(rec.NgaySinh||'')}"/></div>
+      <div class="field"><label>Giới tính</label>
+        <select id="f_gioitinh"><option ${rec.GioiTinh==='Nam'?'selected':''}>Nam</option><option ${rec.GioiTinh==='Nữ'?'selected':''}>Nữ</option></select>
+      </div>
+      <div class="field"><label>CCCD</label><input id="f_cccd" value="${esc(rec.CCCD||'')}"/></div>
+      <div class="field"><label>Số điện thoại</label><input id="f_sdt" value="${esc(rec.SDT||'')}"/></div>
+      <div class="field"><label>Quê quán</label><input id="f_que" value="${esc(rec.QueQuan||'')}"/></div>
+      <div class="field"><label>Lớp</label><input id="f_lop" value="${esc(rec.Lop||'')}"/></div>
+      <div class="field"><label>Khoa</label><input id="f_khoa" value="${esc(rec.Khoa||'')}"/></div>
+      <div class="field"><label>Tài khoản liên kết</label>
+        <select id="f_tk"><option value="">-- Không --</option>${tkOptions.map(function(t){return '<option value="'+t.MaTK+'" '+(rec.MaTK===t.MaTK?'selected':'')+'>'+t.TenDangNhap+'</option>';}).join('')}</select>
+      </div>
+      <div class="field"><label>Trạng thái lưu trú</label>
+        <select id="f_status">
+          <option ${rec.TrangThaiLuuTru==='Đang ở'?'selected':''}>Đang ở</option>
+          <option ${rec.TrangThaiLuuTru==='Đã rời KTX'?'selected':''}>Đã rời KTX</option>
+        </select>
+      </div>
+    </div>`;
+  openModal(editing?'Sửa sinh viên '+id:'Thêm sinh viên mới', body, function(){
+    const hoten = document.getElementById('f_hoten').value.trim();
+    if(!hoten){ toast('Vui lòng nhập họ tên','danger'); return false; }
+    const data = {
+      HoTen:hoten, NgaySinh:document.getElementById('f_ngaysinh').value, GioiTinh:document.getElementById('f_gioitinh').value,
+      CCCD:document.getElementById('f_cccd').value, SDT:document.getElementById('f_sdt').value, QueQuan:document.getElementById('f_que').value,
+      Lop:document.getElementById('f_lop').value, Khoa:document.getElementById('f_khoa').value, MaTK:document.getElementById('f_tk').value,
+      TrangThaiLuuTru:document.getElementById('f_status').value,
+    };
+    if(editing){ Object.assign(rec,data); toast('Đã cập nhật sinh viên','success'); }
+    else { data.MaSV = genId('SV', DB.sinhVien, 'MaSV'); DB.sinhVien.push(data); toast('Đã thêm sinh viên mới','success'); }
+    renderPage();
+  });
+}
+function deleteSinhVien(id){
+  confirmDelete('Bạn có chắc muốn xoá sinh viên '+id+' không?', function(){
+    DB.sinhVien = DB.sinhVien.filter(function(r){return r.MaSV!==id;});
+    renderPage();
+  });
+}
+
+/* ============================================================
+   MODULE: PHÒNG (Ban quản lý)
+   ============================================================ */
+function renderPhong(){
+  const q = (state.search.phong||'').toLowerCase();
+  const rows = DB.phong.filter(function(r){ return !q || r.MaPhong.toLowerCase().includes(q) || r.TenPhong.toLowerCase().includes(q); });
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head">
+      <h3>Danh sách phòng (${rows.length})</h3>
+      <div class="actions">
+        <div class="search-box"><span class="ic">⌕</span><input placeholder="Tìm theo mã, tên phòng" value="${esc(state.search.phong||'')}" oninput="onSearch('phong', this.value)"/></div>
+        <button class="btn btn-primary btn-sm" onclick="formPhong()">+ Thêm phòng</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã phòng</th><th>Tên phòng</th><th>Sức chứa</th><th>Hiện tại</th><th>Giá / người / tháng</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          return '<tr><td>'+codeTag(r.MaPhong)+'</td><td>'+esc(r.TenPhong)+'</td><td>'+r.SucChua+'</td><td>'+r.SoLuongHienTai+'</td><td>'+fmtMoney(r.Gia)+'</td><td>'+badge(r.TrangThai)+'</td>'+
+          '<td class="row-actions"><button class="btn btn-ghost btn-sm" onclick="formPhong(\''+r.MaPhong+'\')">Sửa</button>'+
+          '<button class="btn btn-danger btn-sm" onclick="deletePhong(\''+r.MaPhong+'\')">Xoá</button></td></tr>';
+        }).join('') || emptyRow(7)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function formPhong(id){
+  const editing = !!id;
+  const rec = editing ? findBy(DB.phong,'MaPhong',id) : {};
+  const body = `
+    <div class="form-grid">
+      <div class="field full"><label>Tên phòng</label><input id="f_ten" value="${esc(rec.TenPhong||'')}"/></div>
+      <div class="field"><label>Sức chứa</label><input id="f_suc" type="number" min="1" value="${rec.SucChua||4}"/></div>
+      <div class="field"><label>Số lượng hiện tại</label><input id="f_hientai" type="number" min="0" value="${rec.SoLuongHienTai||0}"/></div>
+      <div class="field"><label>Giá / người / tháng</label><input id="f_gia" type="number" min="0" value="${rec.Gia||450000}"/></div>
+      <div class="field"><label>Trạng thái</label>
+        <select id="f_status">
+          <option ${rec.TrangThai==='Trống'?'selected':''}>Trống</option>
+          <option ${rec.TrangThai==='Còn chỗ'?'selected':''}>Còn chỗ</option>
+          <option ${rec.TrangThai==='Đầy'?'selected':''}>Đầy</option>
+          <option ${rec.TrangThai==='Bảo trì'?'selected':''}>Bảo trì</option>
+        </select>
+      </div>
+    </div>`;
+  openModal(editing?'Sửa phòng '+id:'Thêm phòng mới', body, function(){
+    const ten = document.getElementById('f_ten').value.trim();
+    if(!ten){ toast('Vui lòng nhập tên phòng','danger'); return false; }
+    const data = {
+      TenPhong:ten, SucChua:Number(document.getElementById('f_suc').value),
+      SoLuongHienTai:Number(document.getElementById('f_hientai').value),
+      Gia:Number(document.getElementById('f_gia').value), TrangThai:document.getElementById('f_status').value,
+    };
+    if(editing){ Object.assign(rec,data); toast('Đã cập nhật phòng','success'); }
+    else { data.MaPhong = genId('P', DB.phong, 'MaPhong'); DB.phong.push(data); toast('Đã thêm phòng mới','success'); }
+    renderPage();
+  });
+}
+function deletePhong(id){
+  confirmDelete('Bạn có chắc muốn xoá phòng '+id+' không?', function(){
+    DB.phong = DB.phong.filter(function(r){return r.MaPhong!==id;});
+    renderPage();
+  });
+}
+
+/* ============================================================
+   MODULE: HỢP ĐỒNG (Ban quản lý)
+   ============================================================ */
+function renderHopDong(){
+  const q = (state.search.hopdong||'').toLowerCase();
+  const rows = DB.hopDong.filter(function(r){ return !q || r.MaHD.toLowerCase().includes(q) || r.MaSV.toLowerCase().includes(q); });
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head">
+      <h3>Danh sách hợp đồng (${rows.length})</h3>
+      <div class="actions">
+        <div class="search-box"><span class="ic">⌕</span><input placeholder="Tìm theo mã HĐ, mã SV" value="${esc(state.search.hopdong||'')}" oninput="onSearch('hopdong', this.value)"/></div>
+        <button class="btn btn-primary btn-sm" onclick="formHopDong()">+ Tạo hợp đồng</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã HĐ</th><th>Sinh viên</th><th>Phòng</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          const sv = findBy(DB.sinhVien,'MaSV',r.MaSV);
+          return '<tr><td>'+codeTag(r.MaHD)+'</td><td>'+esc(sv?sv.HoTen:r.MaSV)+'</td><td>'+esc(r.MaPhong)+'</td><td>'+esc(r.NgayBatDau)+'</td><td>'+esc(r.NgayKetThuc)+'</td><td>'+badge(r.TrangThai)+'</td>'+
+          '<td class="row-actions"><button class="btn btn-ghost btn-sm" onclick="formHopDong(\''+r.MaHD+'\')">Sửa</button>'+
+          '<button class="btn btn-danger btn-sm" onclick="deleteHopDong(\''+r.MaHD+'\')">Xoá</button></td></tr>';
+        }).join('') || emptyRow(7)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function formHopDong(id){
+  const editing = !!id;
+  const rec = editing ? findBy(DB.hopDong,'MaHD',id) : {};
+  const body = `
+    <div class="form-grid">
+      <div class="field"><label>Sinh viên</label>
+        <select id="f_sv">${DB.sinhVien.map(function(s){return '<option value="'+s.MaSV+'" '+(rec.MaSV===s.MaSV?'selected':'')+'>'+s.MaSV+' - '+s.HoTen+'</option>';}).join('')}</select>
+      </div>
+      <div class="field"><label>Phòng</label>
+        <select id="f_phong">${DB.phong.map(function(p){return '<option value="'+p.MaPhong+'" '+(rec.MaPhong===p.MaPhong?'selected':'')+'>'+p.MaPhong+' - '+p.TenPhong+'</option>';}).join('')}</select>
+      </div>
+      <div class="field"><label>Ngày bắt đầu</label><input id="f_batdau" type="date" value="${esc(rec.NgayBatDau||'')}"/></div>
+      <div class="field"><label>Ngày kết thúc</label><input id="f_ketthuc" type="date" value="${esc(rec.NgayKetThuc||'')}"/></div>
+      <div class="field"><label>Ngày duyệt</label><input id="f_duyet" type="date" value="${esc(rec.NgayDuyet||new Date().toISOString().slice(0,10))}"/></div>
+      <div class="field"><label>Trạng thái</label>
+        <select id="f_status">
+          <option ${rec.TrangThai==='Chờ duyệt'?'selected':''}>Chờ duyệt</option>
+          <option ${rec.TrangThai==='Hiệu lực'?'selected':''}>Hiệu lực</option>
+          <option ${rec.TrangThai==='Đã kết thúc'?'selected':''}>Đã kết thúc</option>
+        </select>
+      </div>
+    </div>`;
+  openModal(editing?'Sửa hợp đồng '+id:'Tạo hợp đồng mới', body, function(){
+    const data = {
+      MaSV:document.getElementById('f_sv').value, MaPhong:document.getElementById('f_phong').value,
+      NgayBatDau:document.getElementById('f_batdau').value, NgayKetThuc:document.getElementById('f_ketthuc').value,
+      NgayDuyet:document.getElementById('f_duyet').value, TrangThai:document.getElementById('f_status').value,
+    };
+    if(editing){ Object.assign(rec,data); toast('Đã cập nhật hợp đồng','success'); }
+    else { data.MaHD = genId('HD', DB.hopDong, 'MaHD'); DB.hopDong.push(data); toast('Đã tạo hợp đồng mới','success'); }
+    renderPage();
+  });
+}
+function deleteHopDong(id){
+  confirmDelete('Bạn có chắc muốn xoá hợp đồng '+id+' không?', function(){
+    DB.hopDong = DB.hopDong.filter(function(r){return r.MaHD!==id;});
+    renderPage();
+  });
+}
+
+/* ============================================================
+   MODULE: CHỈ SỐ ĐIỆN NƯỚC (Ban quản lý)
+   ============================================================ */
+function renderChiSo(){
+  const q = (state.search.chiso||'').toLowerCase();
+  const rows = DB.chiSoDienNuoc.filter(function(r){ return !q || r.MaChiSo.toLowerCase().includes(q) || r.MaPhong.toLowerCase().includes(q); });
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head">
+      <h3>Chỉ số điện nước (${rows.length})</h3>
+      <div class="actions">
+        <div class="search-box"><span class="ic">⌕</span><input placeholder="Tìm theo mã chỉ số, phòng" value="${esc(state.search.chiso||'')}" oninput="onSearch('chiso', this.value)"/></div>
+        <button class="btn btn-primary btn-sm" onclick="formChiSo()">+ Ghi chỉ số</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã CS</th><th>Phòng</th><th>Kỳ</th><th>Điện cũ→mới</th><th>Tổng điện</th><th>Nước cũ→mới</th><th>Ngày ghi</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          return '<tr><td>'+codeTag(r.MaChiSo)+'</td><td>'+esc(r.MaPhong)+'</td><td>'+esc(r.Ky)+'</td><td>'+r.ChiSoDienCu+' → '+r.ChiSoDienMoi+'</td><td>'+r.TongSoDien+' kWh</td><td>'+r.ChiSoNuocCu+' → '+r.ChiSoNuocMoi+'</td><td>'+esc(r.NgayGhi)+'</td>'+
+          '<td class="row-actions"><button class="btn btn-ghost btn-sm" onclick="formChiSo(\''+r.MaChiSo+'\')">Sửa</button>'+
+          '<button class="btn btn-danger btn-sm" onclick="deleteChiSo(\''+r.MaChiSo+'\')">Xoá</button></td></tr>';
+        }).join('') || emptyRow(8)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function formChiSo(id){
+  const editing = !!id;
+  const rec = editing ? findBy(DB.chiSoDienNuoc,'MaChiSo',id) : {};
+  const body = `
+    <div class="form-grid">
+      <div class="field"><label>Phòng</label>
+        <select id="f_phong">${DB.phong.map(function(p){return '<option value="'+p.MaPhong+'" '+(rec.MaPhong===p.MaPhong?'selected':'')+'>'+p.MaPhong+'</option>';}).join('')}</select>
+      </div>
+      <div class="field"><label>Kỳ (YYYY-MM)</label><input id="f_ky" value="${esc(rec.Ky||'2026-07')}"/></div>
+      <div class="field"><label>Chỉ số điện cũ</label><input id="f_dcu" type="number" value="${rec.ChiSoDienCu||0}" oninput="recalcChiSo()"/></div>
+      <div class="field"><label>Chỉ số điện mới</label><input id="f_dmoi" type="number" value="${rec.ChiSoDienMoi||0}" oninput="recalcChiSo()"/></div>
+      <div class="field"><label>Tổng số điện (kWh)</label><input id="f_dtong" type="number" value="${rec.TongSoDien||0}" readonly style="background:#F3F1EA"/></div>
+      <div class="field"><label>Chỉ số nước cũ</label><input id="f_ncu" type="number" value="${rec.ChiSoNuocCu||0}"/></div>
+      <div class="field"><label>Chỉ số nước mới</label><input id="f_nmoi" type="number" value="${rec.ChiSoNuocMoi||0}"/></div>
+      <div class="field"><label>Ngày ghi</label><input id="f_ngay" type="date" value="${esc(rec.NgayGhi||new Date().toISOString().slice(0,10))}"/></div>
+    </div>`;
+  openModal(editing?'Sửa chỉ số '+id:'Ghi chỉ số điện nước mới', body, function(){
+    const dcu = Number(document.getElementById('f_dcu').value);
+    const dmoi = Number(document.getElementById('f_dmoi').value);
+    if(dmoi < dcu){ toast('Chỉ số mới không được nhỏ hơn chỉ số cũ','danger'); return false; }
+    const data = {
+      MaPhong:document.getElementById('f_phong').value, Ky:document.getElementById('f_ky').value,
+      ChiSoDienCu:dcu, ChiSoDienMoi:dmoi, TongSoDien:dmoi-dcu,
+      ChiSoNuocCu:Number(document.getElementById('f_ncu').value), ChiSoNuocMoi:Number(document.getElementById('f_nmoi').value),
+      NgayGhi:document.getElementById('f_ngay').value,
+    };
+    if(editing){ Object.assign(rec,data); toast('Đã cập nhật chỉ số','success'); }
+    else { data.MaChiSo = genId('CS', DB.chiSoDienNuoc, 'MaChiSo'); DB.chiSoDienNuoc.push(data); toast('Đã ghi chỉ số mới','success'); }
+    renderPage();
+  });
+}
+function recalcChiSo(){
+  const dcu = Number(document.getElementById('f_dcu').value)||0;
+  const dmoi = Number(document.getElementById('f_dmoi').value)||0;
+  document.getElementById('f_dtong').value = Math.max(0, dmoi-dcu);
+}
+function deleteChiSo(id){
+  confirmDelete('Bạn có chắc muốn xoá chỉ số '+id+' không?', function(){
+    DB.chiSoDienNuoc = DB.chiSoDienNuoc.filter(function(r){return r.MaChiSo!==id;});
+    renderPage();
+  });
+}
+
+/* ============================================================
+   MODULE: HOÁ ĐƠN (Ban quản lý)
+   ============================================================ */
+function renderHoaDon(){
+  const q = (state.search.hoadon||'').toLowerCase();
+  const rows = DB.hoaDon.filter(function(r){ return !q || r.MaHoaDon.toLowerCase().includes(q) || r.MaHD.toLowerCase().includes(q); });
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head">
+      <h3>Danh sách hoá đơn (${rows.length})</h3>
+      <div class="actions">
+        <div class="search-box"><span class="ic">⌕</span><input placeholder="Tìm theo mã hoá đơn, mã HĐ" value="${esc(state.search.hoadon||'')}" oninput="onSearch('hoadon', this.value)"/></div>
+        <button class="btn btn-primary btn-sm" onclick="formHoaDon()">+ Lập hoá đơn</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã HĐơn</th><th>Hợp đồng</th><th>Loại</th><th>Tổng tiền</th><th>Trạng thái</th><th>Ngày lập</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          return '<tr><td>'+codeTag(r.MaHoaDon)+'</td><td>'+esc(r.MaHD)+'</td><td>'+esc(r.LoaiHD)+'</td><td>'+fmtMoney(r.TongTien)+'</td><td>'+badge(r.TrangThaiThanhToan)+'</td><td>'+esc(r.NgayLap)+'</td>'+
+          '<td class="row-actions"><button class="btn btn-ghost btn-sm" onclick="formHoaDon(\''+r.MaHoaDon+'\')">Sửa</button>'+
+          '<button class="btn btn-danger btn-sm" onclick="deleteHoaDon(\''+r.MaHoaDon+'\')">Xoá</button></td></tr>';
+        }).join('') || emptyRow(7)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function formHoaDon(id){
+  const editing = !!id;
+  const rec = editing ? findBy(DB.hoaDon,'MaHoaDon',id) : {};
+  const body = `
+    <div class="form-grid">
+      <div class="field"><label>Hợp đồng</label>
+        <select id="f_hd">${DB.hopDong.map(function(h){return '<option value="'+h.MaHD+'" '+(rec.MaHD===h.MaHD?'selected':'')+'>'+h.MaHD+'</option>';}).join('')}</select>
+      </div>
+      <div class="field"><label>Loại hoá đơn</label>
+        <select id="f_loai">
+          <option ${rec.LoaiHD==='Hàng tháng'?'selected':''}>Hàng tháng</option>
+          <option ${rec.LoaiHD==='Phát sinh'?'selected':''}>Phát sinh</option>
+        </select>
+      </div>
+      <div class="field"><label>Chỉ số điện nước</label>
+        <select id="f_cs"><option value="">-- Không --</option>${DB.chiSoDienNuoc.map(function(c){return '<option value="'+c.MaChiSo+'" '+(rec.MaChiSo===c.MaChiSo?'selected':'')+'>'+c.MaChiSo+' ('+c.MaPhong+')</option>';}).join('')}</select>
+      </div>
+      <div class="field"><label>Tiền phòng</label><input id="f_phong" type="number" value="${rec.TienPhong||0}" oninput="recalcHoaDon()"/></div>
+      <div class="field"><label>Tiền điện</label><input id="f_dien" type="number" value="${rec.TienDien||0}" oninput="recalcHoaDon()"/></div>
+      <div class="field"><label>Tiền nước</label><input id="f_nuoc" type="number" value="${rec.TienNuoc||0}" oninput="recalcHoaDon()"/></div>
+      <div class="field"><label>Tiền wifi</label><input id="f_wifi" type="number" value="${rec.TienWifi||0}" oninput="recalcHoaDon()"/></div>
+      <div class="field"><label>Tổng tiền</label><input id="f_tong" type="number" value="${rec.TongTien||0}" readonly style="background:#F3F1EA;font-weight:700;"/></div>
+      <div class="field"><label>Trạng thái thanh toán</label>
+        <select id="f_status">
+          <option ${rec.TrangThaiThanhToan==='Chưa thanh toán'?'selected':''}>Chưa thanh toán</option>
+          <option ${rec.TrangThaiThanhToan==='Đã thanh toán'?'selected':''}>Đã thanh toán</option>
+        </select>
+      </div>
+      <div class="field"><label>Ngày lập</label><input id="f_ngay" type="date" value="${esc(rec.NgayLap||new Date().toISOString().slice(0,10))}"/></div>
+    </div>`;
+  openModal(editing?'Sửa hoá đơn '+id:'Lập hoá đơn mới', body, function(){
+    const data = {
+      MaHD:document.getElementById('f_hd').value, LoaiHD:document.getElementById('f_loai').value, MaChiSo:document.getElementById('f_cs').value,
+      TienPhong:Number(document.getElementById('f_phong').value), TienDien:Number(document.getElementById('f_dien').value),
+      TienNuoc:Number(document.getElementById('f_nuoc').value), TienWifi:Number(document.getElementById('f_wifi').value),
+      TongTien:Number(document.getElementById('f_tong').value), TrangThaiThanhToan:document.getElementById('f_status').value,
+      NgayLap:document.getElementById('f_ngay').value,
+    };
+    if(editing){ Object.assign(rec,data); toast('Đã cập nhật hoá đơn','success'); }
+    else { data.MaHoaDon = genId('HD', DB.hoaDon, 'MaHoaDon', 4); DB.hoaDon.push(data); toast('Đã lập hoá đơn mới','success'); }
+    renderPage();
+  });
+}
+function recalcHoaDon(){
+  const p=Number(document.getElementById('f_phong').value)||0, d=Number(document.getElementById('f_dien').value)||0;
+  const n=Number(document.getElementById('f_nuoc').value)||0, w=Number(document.getElementById('f_wifi').value)||0;
+  document.getElementById('f_tong').value = p+d+n+w;
+}
+function deleteHoaDon(id){
+  confirmDelete('Bạn có chắc muốn xoá hoá đơn '+id+' không?', function(){
+    DB.hoaDon = DB.hoaDon.filter(function(r){return r.MaHoaDon!==id;});
+    renderPage();
+  });
+}
+
+/* ============================================================
+   MODULE: BÁO CÁO & THỐNG KÊ (Ban quản lý)
+   ============================================================ */
+function renderBaoCao(){
+  const revenue = DB.hoaDon.filter(function(h){return h.TrangThaiThanhToan==='Đã thanh toán';}).reduce(function(s,h){return s+Number(h.TongTien);},0);
+  const debt = DB.hoaDon.filter(function(h){return h.TrangThaiThanhToan==='Chưa thanh toán';}).reduce(function(s,h){return s+Number(h.TongTien);},0);
+  const occ = DB.phong.reduce(function(s,p){return s+p.SoLuongHienTai;},0);
+  const cap = DB.phong.reduce(function(s,p){return s+p.SucChua;},0);
+  const occRate = cap ? Math.round((occ/cap)*100) : 0;
+
+  document.getElementById('pageContent').innerHTML = `
+  <div class="stat-grid">
+    <div class="stat-card success"><div class="tick"></div><div class="num" style="font-size:19px;">${fmtMoney(revenue)}</div><div class="lbl">Doanh thu đã thu</div></div>
+    <div class="stat-card warning"><div class="tick"></div><div class="num" style="font-size:19px;">${fmtMoney(debt)}</div><div class="lbl">Công nợ chưa thu</div></div>
+    <div class="stat-card"><div class="tick"></div><div class="num">${occRate}%</div><div class="lbl">Tỉ lệ lấp đầy phòng</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>Danh sách báo cáo (${DB.baoCao.length})</h3>
+      <div class="actions"><button class="btn btn-primary btn-sm" onclick="formBaoCao()">+ Tạo báo cáo</button></div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã BC</th><th>Loại báo cáo</th><th>Kỳ báo cáo</th><th>Hoá đơn liên quan</th><th>Ngày tạo</th><th></th></tr></thead>
+      <tbody>
+        ${DB.baoCao.map(function(r){
+          return '<tr><td>'+codeTag(r.MaBaoCao)+'</td><td>'+esc(r.LoaiBaoCao)+'</td><td>'+esc(r.KyBaoCao)+'</td><td>'+esc(r.MaHoaDon)+'</td><td>'+esc(r.NgayTao)+'</td>'+
+          '<td class="row-actions"><button class="btn btn-danger btn-sm" onclick="deleteBaoCao(\''+r.MaBaoCao+'\')">Xoá</button></td></tr>';
+        }).join('') || emptyRow(6)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function formBaoCao(){
+  const body = `
+    <div class="form-grid">
+      <div class="field full"><label>Loại báo cáo</label>
+        <select id="f_loai">
+          <option>Doanh thu tháng</option><option>Công nợ</option><option>Tỉ lệ lấp đầy phòng</option><option>Tình trạng vi phạm nội trú</option>
+        </select>
+      </div>
+      <div class="field"><label>Kỳ báo cáo (YYYY-MM)</label><input id="f_ky" value="2026-07"/></div>
+      <div class="field"><label>Hoá đơn liên quan</label>
+        <select id="f_hd"><option value="">-- Không --</option>${DB.hoaDon.map(function(h){return '<option value="'+h.MaHoaDon+'">'+h.MaHoaDon+'</option>';}).join('')}</select>
+      </div>
+    </div>`;
+  openModal('Tạo báo cáo mới', body, function(){
+    const data = {
+      LoaiBaoCao:document.getElementById('f_loai').value, KyBaoCao:document.getElementById('f_ky').value,
+      MaHoaDon:document.getElementById('f_hd').value, NgayTao:new Date().toISOString().slice(0,10),
+    };
+    data.MaBaoCao = genId('BC', DB.baoCao, 'MaBaoCao');
+    DB.baoCao.push(data);
+    toast('Đã tạo báo cáo mới','success');
+    renderPage();
+  });
+}
+function deleteBaoCao(id){
+  confirmDelete('Bạn có chắc muốn xoá báo cáo '+id+' không?', function(){
+    DB.baoCao = DB.baoCao.filter(function(r){return r.MaBaoCao!==id;});
+    renderPage();
+  });
+}
+
+/* ============================================================
+   SINH VIÊN — GIAO DIỆN TỰ PHỤC VỤ
+   ============================================================ */
+function renderSVDashboard(){
+  const sv = currentStudent();
+  if(!sv){ document.getElementById('pageContent').innerHTML = '<div class="empty-state">Không tìm thấy hồ sơ sinh viên liên kết.</div>'; return; }
+  const hd = DB.hopDong.find(function(h){return h.MaSV===sv.MaSV && h.TrangThai==='Hiệu lực';});
+  const phong = hd ? findBy(DB.phong,'MaPhong',hd.MaPhong) : null;
+
+  document.getElementById('pageContent').innerHTML = `
+  <div class="grid-2">
+    <div class="subcard">
+      <h4>Thông tin phòng hiện tại</h4>
+      ${phong ? `
+        <div class="kv"><span class="k">Mã phòng</span><span class="v">${codeTag(phong.MaPhong)}</span></div>
+        <div class="kv"><span class="k">Tên phòng</span><span class="v">${esc(phong.TenPhong)}</span></div>
+        <div class="kv"><span class="k">Sức chứa</span><span class="v">${phong.SucChua} người</span></div>
+        <div class="kv"><span class="k">Hiện tại</span><span class="v">${phong.SoLuongHienTai} người</span></div>
+        <div class="kv"><span class="k">Giá / tháng</span><span class="v">${fmtMoney(phong.Gia)}</span></div>
+        <div class="kv"><span class="k">Trạng thái</span><span class="v">${badge(phong.TrangThai)}</span></div>
+      ` : '<div class="empty-state">Bạn chưa có phòng ở hiệu lực.</div>'}
+    </div>
+    <div class="subcard">
+      <h4>Hợp đồng hiện tại</h4>
+      ${hd ? `
+        <div class="kv"><span class="k">Mã hợp đồng</span><span class="v">${codeTag(hd.MaHD)}</span></div>
+        <div class="kv"><span class="k">Ngày bắt đầu</span><span class="v">${esc(hd.NgayBatDau)}</span></div>
+        <div class="kv"><span class="k">Ngày kết thúc</span><span class="v">${esc(hd.NgayKetThuc)}</span></div>
+        <div class="kv"><span class="k">Trạng thái</span><span class="v">${badge(hd.TrangThai)}</span></div>
+      ` : '<div class="empty-state">Chưa có hợp đồng hiệu lực.</div>'}
+    </div>
+  </div>`;
+}
+function renderSVHopDong(){
+  const sv = currentStudent();
+  const rows = sv ? DB.hopDong.filter(function(h){return h.MaSV===sv.MaSV;}) : [];
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head"><h3>Hợp đồng của tôi (${rows.length})</h3></div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã HĐ</th><th>Phòng</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          return '<tr><td>'+codeTag(r.MaHD)+'</td><td>'+esc(r.MaPhong)+'</td><td>'+esc(r.NgayBatDau)+'</td><td>'+esc(r.NgayKetThuc)+'</td><td>'+badge(r.TrangThai)+'</td></tr>';
+        }).join('') || emptyRow(5)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function renderSVHoaDon(){
+  const sv = currentStudent();
+  const myHD = sv ? DB.hopDong.filter(function(h){return h.MaSV===sv.MaSV;}).map(function(h){return h.MaHD;}) : [];
+  const rows = DB.hoaDon.filter(function(h){return myHD.includes(h.MaHD);});
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head"><h3>Hoá đơn của tôi (${rows.length})</h3></div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã hoá đơn</th><th>Tiền phòng</th><th>Điện</th><th>Nước</th><th>Wifi</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        ${rows.map(function(r){
+          return '<tr><td>'+codeTag(r.MaHoaDon)+'</td><td>'+fmtMoney(r.TienPhong)+'</td><td>'+fmtMoney(r.TienDien)+'</td><td>'+fmtMoney(r.TienNuoc)+'</td><td>'+fmtMoney(r.TienWifi)+'</td><td><b>'+fmtMoney(r.TongTien)+'</b></td><td>'+badge(r.TrangThaiThanhToan)+'</td>'+
+          '<td>'+(r.TrangThaiThanhToan==='Chưa thanh toán' ? '<button class="btn btn-primary btn-sm" onclick="payInvoice(\''+r.MaHoaDon+'\')">Thanh toán</button>' : '<span class="hint">Đã hoàn tất</span>')+'</td></tr>';
+        }).join('') || emptyRow(8)}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function payInvoice(id){
+  const inv = findBy(DB.hoaDon,'MaHoaDon',id);
+  openModal('Thanh toán hoá đơn '+id,
+    '<p style="font-size:14px;line-height:1.7;">Xác nhận thanh toán số tiền <b>'+fmtMoney(inv.TongTien)+'</b> cho hoá đơn '+id+'?</p>',
+    function(){ inv.TrangThaiThanhToan='Đã thanh toán'; toast('Thanh toán thành công!','success'); renderPage(); return true; }
+  );
+}
+function renderSVHoSo(){
+  const sv = currentStudent();
+  if(!sv){ document.getElementById('pageContent').innerHTML = '<div class="empty-state">Không tìm thấy hồ sơ.</div>'; return; }
+  document.getElementById('pageContent').innerHTML = `
+  <div class="card">
+    <div class="card-head"><h3>Hồ sơ cá nhân</h3><div class="actions"><button class="btn btn-primary btn-sm" onclick="editSVProfile()">Cập nhật thông tin</button></div></div>
+    <div class="table-wrap" style="padding:18px;">
+      <div class="grid-2">
+        <div class="subcard">
+          <div class="kv"><span class="k">Mã sinh viên</span><span class="v">${codeTag(sv.MaSV)}</span></div>
+          <div class="kv"><span class="k">Họ tên</span><span class="v">${esc(sv.HoTen)}</span></div>
+          <div class="kv"><span class="k">Ngày sinh</span><span class="v">${esc(sv.NgaySinh)}</span></div>
+          <div class="kv"><span class="k">Giới tính</span><span class="v">${esc(sv.GioiTinh)}</span></div>
+          <div class="kv"><span class="k">CCCD</span><span class="v">${esc(sv.CCCD)}</span></div>
+        </div>
+        <div class="subcard">
+          <div class="kv"><span class="k">Số điện thoại</span><span class="v">${esc(sv.SDT)}</span></div>
+          <div class="kv"><span class="k">Quê quán</span><span class="v">${esc(sv.QueQuan)}</span></div>
+          <div class="kv"><span class="k">Lớp</span><span class="v">${esc(sv.Lop)}</span></div>
+          <div class="kv"><span class="k">Khoa</span><span class="v">${esc(sv.Khoa)}</span></div>
+          <div class="kv"><span class="k">Trạng thái lưu trú</span><span class="v">${badge(sv.TrangThaiLuuTru)}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function editSVProfile(){
+  const sv = currentStudent();
+  const body = `
+    <div class="form-grid">
+      <div class="field"><label>Số điện thoại</label><input id="f_sdt" value="${esc(sv.SDT)}"/></div>
+      <div class="field"><label>Quê quán</label><input id="f_que" value="${esc(sv.QueQuan)}"/></div>
+    </div>
+    <div class="hint">Sinh viên chỉ có thể tự cập nhật số điện thoại và quê quán. Các thông tin khác do Ban quản lý KTX chỉnh sửa.</div>`;
+  openModal('Cập nhật thông tin cá nhân', body, function(){
+    sv.SDT = document.getElementById('f_sdt').value;
+    sv.QueQuan = document.getElementById('f_que').value;
+    toast('Đã cập nhật hồ sơ','success');
+    renderPage();
+  });
+}
+
+/* ---------------------------- INIT ---------------------------------------- */
+render();
+</script>
+</body>
+</html>
